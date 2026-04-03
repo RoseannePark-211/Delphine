@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌸补码加减运算小课堂🌸</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "微软雅黑", sans-serif;
+        }
+
+        body {
+            background: linear-gradient(to bottom, #fdd8e5, #d3f4ff);
+            min-height: 100vh;
+            padding: 20px;
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100" viewBox="0 0 100 100"><rect width="100" height="100" fill="%23fdd8e5"/><circle cx="20" cy="20" r="5" fill="%23fff" opacity="0.3"/><circle cx="80" cy="80" r="8" fill="%23fff" opacity="0.2"/></svg>');
+            background-repeat: repeat;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.1);
+            border: 3px solid #ffb6c1;
+        }
+
+        .title {
+            text-align: center;
+            color: #ff6b9d;
+            font-size: 32px;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 0px #fff;
+        }
+
+        /* 输入区样式 - 横向一排 */
+        .input-section {
+            background: #f0f9ff;
+            border-radius: 20px;
+            padding: 25px;
+            border: 2px dashed #74c0fc;
+            margin-bottom: 30px;
+        }
+
+        .input-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        label {
+            font-size: 20px;
+            color: #4d7299;
+            font-weight: bold;
+        }
+
+        input, select {
+            padding: 12px 18px;
+            border: 2px solid #74c0fc;
+            border-radius: 15px;
+            font-size: 18px;
+            outline: none;
+            width: 150px;
+            background: white;
+        }
+
+        /* 可爱按钮样式 */
+        .cute-btn {
+            background: linear-gradient(45deg, #ff9bbb, #ff6b9d);
+            color: white;
+            border: none;
+            padding: 14px 30px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 0 #d44573;
+            margin: 0 5px;
+        }
+
+        .cute-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #d44573;
+        }
+
+        .cute-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #d44573;
+        }
+
+        .tip {
+            color: #868e96;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        /* 结果展示区 */
+        .result-section {
+            background: #fff5f7;
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid #ffb6c1;
+            min-height: 600px;
+        }
+
+        .step-title {
+            color: #ff6b9d;
+            font-size: 24px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            border-bottom: 2px solid #ffb6c1;
+            padding-bottom: 10px;
+        }
+
+        .step-content {
+            font-size: 20px;
+            line-height: 2.2;
+            color: #333;
+        }
+
+        .binary-code {
+            background: #e7f5ff;
+            padding: 6px 12px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 22px;
+            margin: 0 8px;
+            display: inline-block;
+            color: #1971c2;
+            font-weight: bold;
+        }
+
+        /* 竖式右对齐样式 - 字体放大 */
+        .vertical-calc {
+            font-family: monospace;
+            font-size: 32px; /* 放大字体 */
+            line-height: 1.8;
+            margin: 20px 0;
+            padding-left: 50px;
+            text-align: right;
+            width: fit-content;
+        }
+
+        .final-result {
+            font-size: 32px;
+            color: #ff2e63;
+            font-weight: bold;
+            margin: 20px 0;
+            text-align: center;
+            background: #fff0f6;
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px solid #ff6b9d;
+        }
+
+        .overflow-tip {
+            color: #ff4757;
+            font-weight: bold;
+            font-size: 18px;
+            margin-top: 15px;
+        }
+
+        .control-btns {
+            text-align: center;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🌸 补码加减运算小课堂 🌸</h1>
+
+        <!-- 输入区域 - 横向一排 -->
+        <div class="input-section">
+            <div class="input-row">
+                <div class="input-group">
+                    <label>补码位数：</label>
+                    <input type="number" id="bits" placeholder="输入位数" value="8" min="2" max="32">
+                </div>
+                <div class="input-group">
+                    <label>运算：</label>
+                    <input type="number" id="num1" placeholder="数字A" value="5">
+                    <select id="operator">
+                        <option value="+">+</option>
+                        <option value="-">-</option>
+                    </select>
+                    <input type="number" id="num2" placeholder="数字B" value="1">
+                </div>
+            </div>
+            <div class="input-row">
+                <button class="cute-btn" onclick="startCalc()">开始运算</button>
+                <button class="cute-btn" onclick="reset()">清空重置</button>
+            </div>
+            <p class="tip">💡 支持任意2-32位补码，手动输入数字，分步查看完整运算流程</p>
+        </div>
+
+        <!-- 结果展示区域 -->
+        <div class="result-section">
+            <div class="step-title">📝 运算过程</div>
+            <div class="step-content" id="stepContent">
+                请输入参数，点击「开始运算」查看流程...
+            </div>
+            <div class="control-btns">
+                <button class="cute-btn" onclick="prevStep()" id="prevBtn" disabled>上一步</button>
+                <button class="cute-btn" onclick="nextStep()" id="nextBtn" disabled>下一步</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let steps = [];
+        let currentStep = 0;
+        let bits = 8;
+
+        // 十进制转二进制（指定位数，补码）
+        function decimalToBinary(n, bits) {
+            if (n >= 0) {
+                return n.toString(2).padStart(bits, '0').slice(-bits);
+            } else {
+                return ((1 << bits) + n).toString(2).slice(-bits);
+            }
+        }
+
+        // 求原码（完全正确版）
+        function getOriginalCode(n, bits) {
+            if (n >= 0) {
+                // 正数原码：符号位0 + 数值位
+                return n.toString(2).padStart(bits, '0').slice(-bits);
+            } else {
+                // 负数原码：符号位1 + 绝对值的二进制（补0到bits-1位）
+                const absBin = Math.abs(n).toString(2).padStart(bits - 1, '0');
+                return '1' + absBin;
+            }
+        }
+
+        // 求反码（BUG彻底修复版）
+        function getOneComplement(n, bits) {
+            const orig = getOriginalCode(n, bits);
+            if (n >= 0) {
+                // 正数反码 = 原码
+                return orig;
+            } else {
+                // 负数反码：符号位不变，数值位逐位取反（0变1，1变0）
+                const signBit = orig[0];
+                const valueBits = orig.slice(1);
+                const flippedBits = valueBits.split('').map(bit => bit === '0' ? '1' : '0').join('');
+                return signBit + flippedBits;
+            }
+        }
+
+        // 求补码（基于反码+1，完全正确版）
+        function getTwoComplement(n, bits) {
+            if (n >= 0) {
+                // 正数补码 = 原码
+                return getOriginalCode(n, bits);
+            } else {
+                // 负数补码 = 反码 + 1
+                const oneComp = getOneComplement(n, bits);
+                let carry = 1;
+                let result = '';
+                // 从低位到高位逐位加1
+                for (let i = oneComp.length - 1; i >= 0; i--) {
+                    let bit = parseInt(oneComp[i]) + carry;
+                    if (bit === 2) {
+                        bit = 0;
+                        carry = 1;
+                    } else {
+                        carry = 0;
+                    }
+                    result = bit + result;
+                }
+                // 截断到指定位数（处理进位溢出）
+                return result.slice(-bits);
+            }
+        }
+
+        // 溢出判断
+        function isOverflow(a, b, sum, bits) {
+            const max = (1 << (bits - 1)) - 1;
+            const min = -(1 << (bits - 1));
+            return sum > max || sum < min;
+        }
+
+        // 生成运算步骤
+        function generateSteps(A, B, op, bits) {
+            // 减法转换为加负数
+            const B2 = op === '-' ? -B : B;
+            const sum = A + B2;
+
+            // 计算各阶段二进制（全部使用修复后的函数）
+            const binA = getTwoComplement(A, bits);
+            const origB = getOriginalCode(B2, bits);
+            const oneB = getOneComplement(B2, bits);
+            const twoB = getTwoComplement(B2, bits);
+            const binSum = getTwoComplement(sum, bits);
+
+            // 溢出判断
+            const overflow = isOverflow(A, B2, sum, bits);
+            const overflowTip = overflow ? 
+                `<div class="overflow-tip">⚠️ 警告：运算结果发生溢出！${bits}位补码表示范围为[${-(1 << (bits-1))}, ${(1 << (bits-1)) - 1}]</div>` : 
+                `<div class="overflow-tip">✅ 运算无溢出</div>`;
+
+            // 生成竖式（右对齐+放大字体）
+            const verticalCalc = `
+                <div class="vertical-calc">
+                  ${binA}<br>
+                + ${twoB}<br>
+                ${'-'.repeat(bits + 2)}<br>
+                  ${binSum}
+                </div>
+            `;
+
+            // 分步步骤
+            steps = [];
+            steps.push(`
+                <strong>第一步：输入算式</strong><br>
+                算式：${A} ${op} ${B}<br>
+                补码运算规则：减法 = 加负数的补码<br>
+                转换为：${A} + (${B2})
+            `);
+
+            // 第二步：数字A的补码（正数/负数统一逻辑）
+            if (A >= 0) {
+                steps.push(`
+                    <strong>第二步：求 ${A} 的${bits}位补码</strong><br>
+                    正数补码 = 原码<br>
+                    ${A} 的补码：<span class="binary-code">${binA}</span>
+                `);
+            } else {
+                steps.push(`
+                    <strong>第二步：求 ${A} 的${bits}位补码</strong><br>
+                    原码：<span class="binary-code">${getOriginalCode(A, bits)}</span><br>
+                    反码：符号位不变，数值位取反 → <span class="binary-code">${getOneComplement(A, bits)}</span><br>
+                    补码：反码 + 1 → <span class="binary-code">${binA}</span>
+                `);
+            }
+
+            // 第三步：数字B2的补码（正数/负数区分逻辑）
+            if (B2 >= 0) {
+                steps.push(`
+                    <strong>第三步：求 (${B2}) 的${bits}位补码</strong><br>
+                    正数补码 = 原码<br>
+                    ${B2} 的补码：<span class="binary-code">${twoB}</span>
+                `);
+            } else {
+                steps.push(`
+                    <strong>第三步：求 (${B2}) 的${bits}位补码</strong><br>
+                    原码：<span class="binary-code">${origB}</span><br>
+                    反码：符号位不变，数值位取反 → <span class="binary-code">${oneB}</span><br>
+                    补码：反码 + 1 → <span class="binary-code">${twoB}</span>
+                `);
+            }
+
+            steps.push(`
+                <strong>第四步：补码相加（竖式运算）</strong><br>
+                ${verticalCalc}
+            `);
+
+            steps.push(`
+                <strong>第五步：结果补码转十进制</strong><br>
+                结果补码：<span class="binary-code">${binSum}</span><br>
+                转换为十进制：<span style="color:red; font-weight:bold;">${sum}</span><br><br>
+                <strong>第六步：溢出判断</strong><br>
+                ${overflowTip}
+            `);
+
+            steps.push(`
+                <div class="final-result">
+                    🎉 最终结果：${A} ${op} ${B} = ${sum}
+                </div>
+            `);
+        }
+
+        // 开始计算
+        function startCalc() {
+            bits = parseInt(document.getElementById('bits').value);
+            const num1 = parseInt(document.getElementById('num1').value);
+            const num2 = parseInt(document.getElementById('num2').value);
+            const op = document.getElementById('operator').value;
+
+            // 校验位数
+            if (bits < 2 || bits > 32) {
+                alert("请输入2-32之间的有效位数！");
+                return;
+            }
+
+            steps = [];
+            currentStep = 0;
+            
+            // 生成运算步骤
+            generateSteps(num1, num2, op, bits);
+            
+            // 启用按钮
+            document.getElementById('prevBtn').disabled = false;
+            document.getElementById('nextBtn').disabled = false;
+            showStep();
+        }
+
+        // 显示当前步骤
+        function showStep() {
+            document.getElementById('stepContent').innerHTML = steps[currentStep];
+        }
+
+        // 下一步
+        function nextStep() {
+            if (currentStep < steps.length - 1) {
+                currentStep++;
+                showStep();
+            }
+        }
+
+        // 上一步
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                showStep();
+            }
+        }
+
+        // 重置
+        function reset() {
+            document.getElementById('bits').value = '8';
+            document.getElementById('num1').value = '';
+            document.getElementById('num2').value = '';
+            document.getElementById('stepContent').innerHTML = '请输入参数，点击「开始运算」查看流程...';
+            document.getElementById('prevBtn').disabled = true;
+            document.getElementById('nextBtn').disabled = true;
+            steps = [];
+            currentStep = 0;
+        }
+    </script>
+</body>
+</html>
